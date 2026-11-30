@@ -1,0 +1,5 @@
+driver,mean_direct_rate,mean_abs_gap_fd_vs_direct,all_resilient_or_neutral
+benchmark_switching (g=min_i{a^i+mu|z+b^i|}),-0.19652277117034797,0.010978010591556966,True
+conditional_expectation (g=0),0.0,1.2223382544256786e-14,True
+entropic (g=(gamma/2)|z|^2),-1.1080518074174834,0.10160035073287524,True
+worst_case_lipschitz (g=mu|z|),-0.2966261616042092,0.01124470310107821,True

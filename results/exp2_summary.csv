@@ -1,0 +1,2 @@
+mean_abs_error,max_abs_error,S_nor_holds,rho_of_zero_position,convexity_violation_rate,monetary_gap_when_r_eq_R,cash_subadditive_holds_r_ge_0,cash_subadditive_holds_r_lt_0
+0.05958258679460751,0.09345291171628134,True,0.0,0.0,0.041822333693414274,True,True

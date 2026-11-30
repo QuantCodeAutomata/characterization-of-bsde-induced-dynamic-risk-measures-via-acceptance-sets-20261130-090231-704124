@@ -1,0 +1,3 @@
+driver,mean_abs_error,max_abs_error,uniqueness_gap_entropic,monetary_gap_entropic,nonneg_violation_rate_entropic,convexity_violation_rate_entropic
+conditional_expectation (g=0),0.07859079374711676,0.38897303469816086,0.4721471323658198,4.122421857703727,0.0,0.07407407407407407
+entropic (g=(gamma/2)|z|^2),4.7670063568953625,9.235605036959203,0.4721471323658198,4.122421857703727,0.0,0.07407407407407407

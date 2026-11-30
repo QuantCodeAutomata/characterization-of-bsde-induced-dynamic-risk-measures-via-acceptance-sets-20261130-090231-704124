@@ -1,0 +1,2 @@
+mean_abs_error,max_abs_error,max_convexity_violation,is_nonconvex,replication_is_free_martingale_case,all_resilient
+0.08026955007363064,0.38711402056745553,0.23407318993081724,True,True,True

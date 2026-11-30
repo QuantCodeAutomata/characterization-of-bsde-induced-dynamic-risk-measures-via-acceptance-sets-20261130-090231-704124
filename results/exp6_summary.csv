@@ -1,0 +1,4 @@
+driver,law_invariant_both_tests
+conditional_expectation (g=0),True
+entropic (g=(gamma/2)|z|^2),True
+"worst_case_lipschitz (g=mu|z|, mu>0)",False
