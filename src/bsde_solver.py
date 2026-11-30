@@ -1,9 +1,10 @@
 """Monte Carlo backward stochastic differential equation (BSDE) solver.
 
-Custom implementation (no equivalent in the available quantitative-finance
-libraries; checked via Context7 for a BSDE solver, none found). The solver
-discretizes, by regression Monte Carlo (Gobet-Lemor-Warin / Bouchard-Touzi
-scheme), the BSDE of Section 2.4 of the paper:
+Custom implementation: no general-purpose quantitative-finance library
+(portfolio optimization, backtesting, volatility, or regime-detection
+packages) provides a BSDE solver. The solver discretizes, by regression
+Monte Carlo (Gobet-Lemor-Warin / Bouchard-Touzi scheme), the BSDE of
+Section 2.4 of the paper:
 
     Y_r = -X + int_r^t g(u, Y_u, Z_u) du - int_r^t Z_u . dW_u,  r in [0, t],
 

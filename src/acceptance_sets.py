@@ -6,10 +6,9 @@ Custom implementation of:
     A^{CVaR^alpha}_{s,t} = {X in L^infty(F_t): E_Q[-X|F_s] <= 0 for all Q in Q^alpha_{s,t}},
     Q^alpha_{s,t} = {Q << P : dQ/dP <= 1/alpha}.
 The duality sup_{Q: dQ/dP<=1/alpha} E_Q[L] = min_q {q + (1/alpha) E[(L-q)^+]}
-(Rockafellar-Uryasev) is the standard dual representation of CVaR (checked
-via Context7: scipy.stats/statsmodels do not provide a conditional dynamic
-CVaR implementation, so the formula is implemented directly from its
-definition).
+(Rockafellar-Uryasev) is the standard dual representation of CVaR. No
+general-purpose statistical library provides a conditional, F_s-measurable
+dynamic CVaR, so the formula is implemented directly from its definition.
 """
 
 from __future__ import annotations

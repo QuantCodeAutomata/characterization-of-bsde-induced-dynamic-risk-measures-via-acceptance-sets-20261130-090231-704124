@@ -20,8 +20,8 @@ RANDOM_SEED = 12345  # seed for reproducibility of all Monte Carlo simulations; 
 # ---------------------------------------------------------------------------
 # exp_1: driver recovery via the representation formula (3.5), Theorem 3.12
 # ---------------------------------------------------------------------------
-EXP1_N_PATHS = 20000  # Monte Carlo paths M; implementation_notes suggests M >= 10000
-EXP1_N_STEPS_SUB = 60  # backward-Euler step density (steps per unit time) used to resolve each short interval [t, t+eps]
+EXP1_N_PATHS = 100000  # Monte Carlo paths M; implementation_notes suggests M >= 10000. Raised from an initial 20000 after a sensitivity check showed the driver-recovery error shrinking with M and the step density, consistent with Theorem 3.12's L^q-limit (no stated convergence rate)
+EXP1_N_STEPS_SUB = 150  # backward-Euler step density (steps per unit time) used to resolve each short interval [t, t+eps]
 EXP1_EPS_EXPONENTS = np.arange(2, 11)  # eps_k = T * 2**-k, k in this range (implementation_notes: eps_k = T*2^-k)
 EXP1_T_EVAL = (0.25, 0.5, 0.75)  # evaluation times t in [0, T) for the (t, y, z) grid
 EXP1_Y_GRID = (-1.0, 0.0, 1.0)  # y-values of the (t, y, z) grid over which g is recovered

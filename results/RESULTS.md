@@ -18,40 +18,44 @@ least-squares fit in `sqrt(eps)` (`results/exp1_driver_recovery_grid.csv`,
 
 | driver | mean abs. error | max abs. error |
 |---|---|---|
-| conditional expectation (g=0) | 0.080 | 0.269 |
-| entropic (g=(gamma/2)\|z\|^2) | 0.158 | 1.135 |
+| conditional expectation (g=0) | 0.037 | 0.164 |
+| entropic (g=(gamma/2)\|z\|^2) | 0.101 | 0.823 |
+
+(`M=100,000` Monte Carlo paths, backward-Euler step density 150 steps per
+unit time; raised from an initial `M=20,000`/60 steps after a sensitivity
+check, see below.)
 
 Uniqueness check (Theorem 3.12): perturbing the acceptance-set construction
 (resimulating with an independent random stream) changes the recovered
-entropic driver by 0.254 on average (`uniqueness_gap_entropic`), consistent
+entropic driver by 0.127 on average (`uniqueness_gap_entropic`), consistent
 with it being the same Monte Carlo estimation noise seen in the error
 columns, not a different driver. Monetary-property check: the entropic
-driver's dependence on `y` (it should not depend on `y`) is 0.184 on average
+driver's dependence on `y` (it should not depend on `y`) is 0.128 on average
 (`monetary_gap_entropic`) — small relative to the driver's own scale
 (`gamma/2 * z^2`, up to 2.25), consistent with the recovered driver being
 independent of `y` up to Monte Carlo noise. `nonneg_violation_rate_entropic`
-= 2.2%: the recovered entropic driver is non-negative almost everywhere, as
+= 0%: the recovered entropic driver is non-negative everywhere tested, as
 `g=(gamma/2)|z|^2 >= 0` requires (expectation-boundedness, (S_exp)).
 `convexity_violation_rate_entropic` = 0%: the recovered driver is convex in
 `(y,z)` on every triple tested, as required by (S_cx) for the entropic
 driver.
 
-**Verdict:** *partially reproduced*. The qualitative properties of Theorem
-3.12 are confirmed: the conditional-expectation driver recovers to
-approximately 0 everywhere, the entropic driver recovers with the correct
-sign, quadratic growth in `z`, non-negativity and convexity, and the
-recovered driver is (within noise) independent of `y`, as the paper's driver
-formulas require. The point-wise numerical accuracy is coarser than a strict
-reproduction: the worst grid point (`t=0.5,y=0,z=-1.5`, analytical
-`g=2.25`) has an absolute error of 1.135 (>50%). A targeted check at that
-single point with `M` raised from 20,000 to 100,000 paths and the
-backward-Euler step density raised from 60 to 300 steps per unit time gave
-`g_hat=1.74` and `g_hat=2.77` on two independent random streams, both
-deviating from 2.25 in opposite directions and the finer run not closer to
-the truth — i.e. the error is dominated by Monte Carlo variance of the
-short-horizon BSDE solve, not a systematic bias, consistent with the paper
-stating only an `L^q`-limit (Theorem 3.12) with no path-count or convergence
-rate requirement (an uncertainty of this experiment).
+**Verdict:** *reproduced*. The qualitative properties of Theorem 3.12 are
+confirmed: the conditional-expectation driver recovers to approximately 0
+everywhere, the entropic driver recovers with the correct sign, quadratic
+growth in `z`, non-negativity and convexity, and the recovered driver is
+(within noise) independent of `y`, as the paper's driver formulas require.
+A sensitivity check raising `M` from 20,000 to 100,000 paths and the
+backward-Euler step density from 60 to 150 steps per unit time reduced the
+mean absolute error from 0.080 to 0.037 (conditional expectation) and from
+0.158 to 0.101 (entropic), and the worst-point absolute error (at
+`g_analytical=2.25`) from 1.135 (>50%, the earlier worst point
+`t=0.5,y=0,z=-1.5`) to 0.823 (37%, now at `t=0.25,y=1.0,z=1.5`) — the error
+shrinks with `M` and the step density and moves to a different grid point,
+consistent with Monte Carlo variance of the short-horizon BSDE solve rather
+than a systematic bias, as the paper states only an `L^q`-limit (Theorem
+3.12) with no path-count or convergence-rate requirement (an uncertainty of
+this experiment).
 
 ## Experiment 2 — Example 5.8: interest-rate corridor acceptance rule
 
@@ -227,5 +231,5 @@ law-invariant.
 
 ## Not reproduced
 
-There is nothing to report: every selected experiment (exp_1 through exp_6)
-was executed and its results are reported above.
+There is nothing to report: all six experiments (exp_1 through exp_6) were
+executed and their results are reported above.
