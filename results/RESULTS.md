@@ -54,8 +54,8 @@ mean absolute error from 0.080 to 0.037 (conditional expectation) and from
 shrinks with `M` and the step density and moves to a different grid point,
 consistent with Monte Carlo variance of the short-horizon BSDE solve rather
 than a systematic bias, as the paper states only an `L^q`-limit (Theorem
-3.12) with no path-count or convergence-rate requirement (an uncertainty of
-this experiment).
+3.12) without specifying a path count or convergence rate for the
+discretization.
 
 ## Experiment 2 — Example 5.8: interest-rate corridor acceptance rule
 
@@ -216,8 +216,7 @@ law-invariant.
   implemented as a weighted least-squares polynomial fit in `sqrt(eps)`
   rather than a single limiting procedure, because the paper states an
   `L^q`-limit (Theorem 3.12) without specifying a numerical extrapolation
-  method, path count, or convergence tolerance (an uncertainty of
-  Experiment 1).
+  method, path count, or convergence tolerance.
 - The two-period tree used to exhibit the exact failure of `(S_dec)` for
   dynamic VaR and CVaR (Experiment 4) is an explicit construction chosen for
   this implementation; the paper states that VaR fails `(S_dec)` as "well
