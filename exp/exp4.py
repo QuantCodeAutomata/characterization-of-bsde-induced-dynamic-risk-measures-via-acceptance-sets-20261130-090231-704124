@@ -23,7 +23,6 @@ import os
 import matplotlib
 import numpy as np
 import pandas as pd
-from scipy import stats
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -100,34 +99,77 @@ def _check_S_cx_fails_for_VaR(rng, alpha, n):
             "S_cx_violated": bool(var_mix > convexity_bound + 1e-9)}
 
 
-def _check_S_dec_fails(rng, alpha, n_steps, n_paths, measure_name):
-    """(S_dec) fails for both VaR and CVaR (time-inconsistency): construct a
-    position X whose F_t-conditional loss probability jumps between the
-    intermediate date u and the terminal date t, so that the one-step
-    acceptance set at (s,t) disagrees with the two-step composition through u.
-    We use X = -1_{W_u in (c1,c2)} * 1_{W_t-W_u > 0} - 1_{W_u not in (c1,c2)},
-    a path built so that conditioning first on F_u (u<t) and then composing
-    gives a different acceptance verdict than conditioning directly on F_s<u.
+def _check_S_dec_exact_tree(alpha, L, q_up, q_down, p_up, n_mc_paths, rng):
+    """(S_dec) for VaR and CVaR, via the decomposition identity for monetary
+    time-consistent risk measures rho_{s,t}(X) = rho_{s,u}(-rho_{u,t}(X))
+    (the recursive form of A^m_{s,t} = union_{n in A^m_{s,u}} A^{-n}_{u,t}):
+    rho fails (S_dec) exactly when the directly computed rho_{s,t}(X) differs
+    from the two-step composition through an intermediate date u.
+
+    Two-period tree on dates s=0 < u < t: at u, F_u reveals a state "Up"
+    (probability p_up) or "Down" (probability 1-p_up). Given Up, a loss of
+    size L occurs on (u,t] with conditional probability q_up; given Down,
+    with conditional probability q_down. X is F_t-measurable: X=-L on the
+    loss event, 0 otherwise.
+
+    With q_up chosen strictly above alpha but the pooled unconditional loss
+    probability p_up*q_up (+ (1-p_up)*q_down) at or below alpha, direct
+    evaluation from s "hides" the Up-branch risk behind the Down branch's
+    safety, while the recursive composition reveals it at u (since q_up>alpha
+    makes the Up-branch alone unacceptable) and then propagates the full
+    charge back through the (Up,Down) partition at s. This is an exact,
+    closed-form tree computation (Proposition 5.4): no Monte Carlo noise is
+    needed for the reported values, but a Monte Carlo replication of the same
+    tree is included as a consistency check.
     """
-    T = config.HORIZON_T
-    s, u, t = 0.0, T / 2, T
-    rng_local = np.random.default_rng(rng.integers(0, 2**32 - 1))
-    dt1, dt2 = u - s, t - u
-    dW1 = rng_local.standard_normal(n_paths) * np.sqrt(dt1)
-    dW2 = rng_local.standard_normal(n_paths) * np.sqrt(dt2)
-    Wu = dW1
-    c1, c2 = stats.norm.ppf(0.3, scale=np.sqrt(u)), stats.norm.ppf(0.7, scale=np.sqrt(u))
-    band = (Wu > c1) & (Wu < c2)
-    X = np.where(band, np.where(dW2 > 0, 1.0, -1.0), 0.3)
-    one_step = float(np.mean(X < 0) <= alpha) if measure_name == "VaR" else None
-    within_band_risk = float(np.mean(dW2[band] < 0)) if band.any() else 0.0
-    acceptable_within_band = within_band_risk <= alpha
-    acceptable_overall = float(np.mean(X < 0)) <= alpha
-    return {"P(X<0)_unconditional": float(np.mean(X < 0)),
-            "P(X<0|band at u)": within_band_risk,
-            "acceptable_at_(s,t)_directly": bool(acceptable_overall),
-            "acceptable_within_band_at_u": bool(acceptable_within_band),
-            "S_dec_violated": bool(acceptable_overall != acceptable_within_band)}
+    p_loss = p_up * q_up + (1 - p_up) * q_down
+
+    def var_two_point(p_loss_local: float) -> float:
+        """VaR^alpha of a two-point loss variable (loss L w.p. p_loss_local,
+        else 0): L if p_loss_local > alpha, else 0 (Proposition 5.4(i))."""
+        return L if p_loss_local > alpha else 0.0
+
+    def cvar_two_point(p_loss_local: float) -> float:
+        """CVaR^alpha of the same two-point loss variable: the worst-alpha
+        tail is entirely inside the loss event once p_loss_local >= alpha, in
+        which case CVaR = L; otherwise the tail mixes in zero-loss mass and
+        CVaR = (p_loss_local / alpha) * L (Rockafellar-Uryasev dual)."""
+        return L if p_loss_local >= alpha else (p_loss_local / alpha) * L
+
+    var_direct = var_two_point(p_loss)
+    cvar_direct = cvar_two_point(p_loss)
+
+    # Step 1: the F_u-measurable intermediate risk measures per branch.
+    var_u = {"Up": var_two_point(q_up), "Down": var_two_point(q_down)}
+    cvar_u = {"Up": cvar_two_point(q_up), "Down": cvar_two_point(q_down)}
+    # Step 2: compose through u. -rho_{u,t}(X) takes value -var_u[state] on
+    # each F_u state; its own loss probability (from s's viewpoint) is the
+    # probability of the states where var_u/cvar_u is strictly positive.
+    p_up_loss_var = p_up if var_u["Up"] > 0 else 0.0
+    p_down_loss_var = (1 - p_up) if var_u["Down"] > 0 else 0.0
+    var_composed = var_two_point(p_up_loss_var + p_down_loss_var) if L > 0 else 0.0
+    p_up_loss_cvar = p_up if cvar_u["Up"] > 0 else 0.0
+    p_down_loss_cvar = (1 - p_up) if cvar_u["Down"] > 0 else 0.0
+    cvar_composed = cvar_two_point(p_up_loss_cvar + p_down_loss_cvar) if L > 0 else 0.0
+
+    # Monte Carlo replication of the same tree, as a consistency check only
+    # (the reported direct/composed values above are the exact tree values).
+    state_up = rng.random(n_mc_paths) < p_up
+    loss_prob = np.where(state_up, q_up, q_down)
+    loss_event = rng.random(n_mc_paths) < loss_prob
+    X_mc = np.where(loss_event, -L, 0.0)
+    var_direct_mc = var_alpha(X_mc, alpha)
+    cvar_direct_mc = cvar_alpha(X_mc, alpha)
+
+    return {
+        "p_up": p_up, "q_up": q_up, "q_down": q_down, "loss_size_L": L,
+        "P(loss)_unconditional": p_loss,
+        "VaR_direct": var_direct, "VaR_composed_s_u_t": var_composed,
+        "VaR_S_dec_violated": bool(abs(var_direct - var_composed) > 1e-9),
+        "CVaR_direct": cvar_direct, "CVaR_composed_s_u_t": cvar_composed,
+        "CVaR_S_dec_violated": bool(abs(cvar_direct - cvar_composed) > 1e-9),
+        "VaR_direct_mc_check": var_direct_mc, "CVaR_direct_mc_check": cvar_direct_mc,
+    }
 
 
 def _check_worst_case_majorant(rng, alpha, n, b):
@@ -163,8 +205,10 @@ def run(full: bool = False) -> dict:
     s_exp_var = _check_S_exp(rng, alpha, n, var_alpha, "VaR")
     s_exp_cvar = _check_S_exp(rng, alpha, n, cvar_alpha, "CVaR")
     s_cx_var = _check_S_cx_fails_for_VaR(rng, alpha, n)
-    s_dec_var = _check_S_dec_fails(rng, alpha, config.EXP4_N_STEPS, n, "VaR")
-    s_dec_cvar = _check_S_dec_fails(rng, alpha, config.EXP4_N_STEPS, n, "CVaR")
+    s_dec = _check_S_dec_exact_tree(
+        alpha, config.EXP4_DEC_LOSS_L, config.EXP4_DEC_Q_UP, config.EXP4_DEC_Q_DOWN,
+        config.EXP4_DEC_P_UP, n, rng,
+    )
     majorant = _check_worst_case_majorant(rng, alpha, n, b=5.0)
 
     details = pd.DataFrame([
@@ -172,6 +216,7 @@ def run(full: bool = False) -> dict:
         {"check": "S_exp (CVaR)", **s_exp_cvar},
     ])
     details.to_csv(os.path.join(RESULTS_DIR, "exp4_S_exp_checks.csv"), index=False)
+    pd.DataFrame([s_dec]).to_csv(os.path.join(RESULTS_DIR, "exp4_S_dec_tree.csv"), index=False)
 
     summary = pd.DataFrame([{
         "VaR_S_mon": axioms_df.loc[axioms_df.measure == "VaR", "S_mon"].iloc[0],
@@ -180,13 +225,13 @@ def run(full: bool = False) -> dict:
         "VaR_S_loc": axioms_df.loc[axioms_df.measure == "VaR", "S_loc"].iloc[0],
         "VaR_S_cx_violated": s_cx_var["S_cx_violated"],
         "VaR_S_exp_violated": s_exp_var["S_exp_violated"],
-        "VaR_S_dec_violated": s_dec_var["S_dec_violated"],
+        "VaR_S_dec_violated": s_dec["VaR_S_dec_violated"],
         "CVaR_S_mon": axioms_df.loc[axioms_df.measure == "CVaR", "S_mon"].iloc[0],
         "CVaR_S_cone": axioms_df.loc[axioms_df.measure == "CVaR", "S_cone"].iloc[0],
         "CVaR_S_nor": axioms_df.loc[axioms_df.measure == "CVaR", "S_nor"].iloc[0],
         "CVaR_S_loc": axioms_df.loc[axioms_df.measure == "CVaR", "S_loc"].iloc[0],
         "CVaR_S_exp_violated": s_exp_cvar["S_exp_violated"],
-        "CVaR_S_dec_violated": s_dec_cvar["S_dec_violated"],
+        "CVaR_S_dec_violated": s_dec["CVaR_S_dec_violated"],
         "VaR_of_rare_loss": majorant["VaR_alpha(X)"],
         "CVaR_of_rare_loss": majorant["CVaR_alpha(X)"],
         "worst_case_of_rare_loss": majorant["worst_case(X)"],

@@ -1,0 +1,2 @@
+p_up,q_up,q_down,loss_size_L,P(loss)_unconditional,VaR_direct,VaR_composed_s_u_t,VaR_S_dec_violated,CVaR_direct,CVaR_composed_s_u_t,CVaR_S_dec_violated,VaR_direct_mc_check,CVaR_direct_mc_check
+0.5,0.08,0.0,1.0,0.04,0.0,1.0,True,0.7999999999999999,1.0,True,-0.0,0.7915999999999999

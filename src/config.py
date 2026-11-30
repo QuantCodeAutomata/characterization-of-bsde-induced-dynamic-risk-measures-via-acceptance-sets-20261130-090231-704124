@@ -63,6 +63,13 @@ EXP4_N_PATHS = 50000  # Monte Carlo paths for probability/expectation estimation
 EXP4_N_STEPS = 252  # time steps on [0, T] used for the martingale M_u = P(A | F_u) in the Theorem 5.5 illustration
 EXP4_SMALL_PROB_THRESHOLD = 0.01  # P(A) threshold (< alpha) used to illustrate that VaR ignores a small-probability loss
 EXP4_CVAR_Q_GRID_SIZE = 201  # grid of densities dQ/dP in [0, 1/alpha] used to evaluate CVaR's dual representation
+# Two-period tree (s=0 < u < t) for the (S_dec) exact counterexample (Proposition 5.4): not specified in the
+# paper beyond "well known"/not explicitly constructed; parameters chosen so q_up>alpha while the pooled
+# unconditional loss probability p_up*q_up+(1-p_up)*q_down <= alpha.
+EXP4_DEC_P_UP = 0.5  # P(F_u-state = "Up")
+EXP4_DEC_Q_UP = 0.08  # P(loss on (u,t] | Up), chosen > EXP4_ALPHA
+EXP4_DEC_Q_DOWN = 0.0  # P(loss on (u,t] | Down)
+EXP4_DEC_LOSS_L = 1.0  # loss size L if the loss event occurs
 
 # ---------------------------------------------------------------------------
 # exp_5: resilience rate (Section 5.2)

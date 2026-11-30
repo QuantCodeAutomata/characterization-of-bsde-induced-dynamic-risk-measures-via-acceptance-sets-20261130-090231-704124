@@ -88,6 +88,14 @@ def recover_driver(
     sqrt(eps).
 
     ``rho_function(t, eps, y, z)`` must return rho_{t,t+eps}(-y - z.Delta_eps W_t).
+
+    The fit is weighted by ``eps**2``. The Monte Carlo sampling error of
+    ``rho_function`` at fixed path count M is of roughly constant scale across
+    eps_k (it is dominated by the terminal-value draw, not by eps), so the
+    quotient's noise variance scales like ``eps**-2`` and an unweighted fit
+    lets the smallest, noisiest eps dominate the extrapolated intercept. This
+    inverse-variance weighting is a practical choice for the eps -> 0 limit,
+    whose exact numerical criterion the paper leaves open (Theorem 3.12).
     """
     eps_values = np.asarray(eps_values, dtype=float)
     quotients = np.array(
@@ -95,7 +103,9 @@ def recover_driver(
     )
     x = np.sqrt(eps_values)
     design = np.vander(x, N=degree + 1, increasing=True)
-    coeffs, *_ = np.linalg.lstsq(design, quotients, rcond=None)
+    weights = eps_values**2
+    sqrt_w = np.sqrt(weights)
+    coeffs, *_ = np.linalg.lstsq(design * sqrt_w[:, None], quotients * sqrt_w, rcond=None)
     g_hat = float(coeffs[0])  # the sqrt(eps)^0 term is the eps -> 0 extrapolated value
     return DriverRecoveryResult(
         eps_values=eps_values, quotients=quotients, g_hat=g_hat, fit_coeffs=coeffs

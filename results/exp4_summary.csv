@@ -1,2 +1,2 @@
 VaR_S_mon,VaR_S_cone,VaR_S_nor,VaR_S_loc,VaR_S_cx_violated,VaR_S_exp_violated,VaR_S_dec_violated,CVaR_S_mon,CVaR_S_cone,CVaR_S_nor,CVaR_S_loc,CVaR_S_exp_violated,CVaR_S_dec_violated,VaR_of_rare_loss,CVaR_of_rare_loss,worst_case_of_rare_loss,loss_size_b
-True,True,True,True,True,True,False,True,True,True,True,False,False,0.0,1.5599999999999998,5.0,5.0
+True,True,True,True,True,True,True,True,True,True,True,False,True,0.0,1.5459999999999998,5.0,5.0
