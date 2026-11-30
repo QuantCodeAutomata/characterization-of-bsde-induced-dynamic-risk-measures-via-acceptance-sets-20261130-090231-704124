@@ -144,7 +144,7 @@ exact two-period tree (`exp4_S_dec_tree.csv`) demonstrates `(S_dec)` failing
 for both measures by an explicit example where the direct and the two-step
 composed evaluation disagree. The rare-event example demonstrates Theorem
 5.5's qualitative claim: VaR (and, less severely, CVaR) charges less than
-the full loss for a sufically rare event, while a time-consistent,
+the full loss for a sufficiently rare event, while a time-consistent,
 cash-additive majorant must be the worst-case risk measure, which charges
 the full loss `b=5.0`.
 
